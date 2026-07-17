@@ -20,6 +20,28 @@ for y in range(imageHeight):
 
 cv2.imwrite("teste.jpg", image); """
 
+import cv2
+
+def readImage(path):
+    return cv2.imread(path)
+
+def writeImage(path, image):
+    return cv2.imwrite(path, image)
+
+def applyPointProcess(process, image):
+    imageWidth = image.shape[1]
+    imageHeight = image.shape[0]
+    for y in range(imageHeight):
+        for x in range(imageWidth):
+            #blue = image[y][x][0]
+            image[y][x][0] = process(image[y][x][0])
+            #green = image[y][x][1]
+            image[y][x][1] = process(image[y][x][1])
+            #red = image[y][x][2]
+            image[y][x][2] = process(image[y][x][2])
+            #print("a cor é ", blue + green + red)
+
+
 # POINT OPERATORS
 
 """
@@ -85,6 +107,36 @@ cv2.imwrite("teste.jpg", image); """
 
 """
 
+def brightnessAdjustment(value):
+    def func(pixel):
+        result = pixel + value
+        return result if result <= 255 else 255
+    return func
+
+def contrastAdjustment(value):
+    def func(pixel):
+        result = pixel * value
+        return result if result <= 255 else 255
+    return func
+
+def contrastAndBrightnessAdjustment(valueContrast, valueBrightness):
+    def func(pixel):
+        result = pixel * valueContrast + valueBrightness
+        if result > 0:
+            if result > 255:
+                return 255
+            else:
+                return result
+        else:
+            return 0
+    return func
+    
+
+imageTest = readImage("./nbatest.png")
+applyPointProcess(contrastAndBrightnessAdjustment(2, -90), imageTest)
+writeImage("./nbaTestResultContrastAndBright.png",imageTest)
+
+
 #COLOR TRANSFORM
 
 """
@@ -129,15 +181,28 @@ cv2.imwrite("teste.jpg", image); """
 
 """
     While the brightness and gain controls described in Section 3.1.1 can improve the appearance
-of an image, how can we automatically determine their best values? One approach might
-be to look at the darkest and brightest pixel values in an image and map them to pure black
-and pure white. Another approach might be to find the average value in the image, push it
-towards middle gray, and expand the range so that it more closely fills the displayable values
+    of an image, how can we automatically determine their best values? One approach might
+    be to look at the darkest and brightest pixel values in an image and map them to pure black
+    and pure white. Another approach might be to find the average value in the image, push it
+    towards middle gray, and expand the range so that it more closely fills the displayable values
 
-How can we visualize the set of lightness values in an image to test some of these heuris-
-tics? The answer is to plot the histogram of the individual color channels and luminance
-values
+    How can we visualize the set of lightness values in an image to test some of these heuris-
+    tics? The answer is to plot the histogram of the individual color channels and luminance
+    values
 
+    we can make a histogram equalization to for example darken some values that are too light and
+    brighten some values that are too dark, in this way, we kinda stabilize the color
+    to do this we can make a histogram equalization
+    that is -> to find an intensity mapping function f(i) such that resulting histogram is flat
+    the way we can use to do it is the same the people use to generate random samples from a probability
+    density function which is first compute the cumulative distribution function
 
+    we integrate the distribution h(I) to obtain the cumulative distribution c(I)
+
+    c(I) = 1/N * sum(from i=0 to I) h(i) = c(I - 1) + 1/N*h(I)
+
+    N is the number of pixels
+
+    adaptive histogram equalization (AHE)  
 
 """
